@@ -2,6 +2,8 @@ import { newKey, newSeed, type Random } from './code.ts';
 import { SEATS, parseClient, type ClientMessage, type ErrorCode, type Moves, type Order, type ServerMessage } from './protocol.ts';
 
 export const STEP_MS = 1000 / 30;
+/** Conexiones a la vez en una sala, contando las que aún no se han presentado. Lo aplica cada arranque. */
+export const CROWD = 12;
 /** Pasos que se recuperan de golpe tras un parón. */
 const CATCH_UP = 5;
 /** Mensajes por segundo, y cuántos seguidos. */

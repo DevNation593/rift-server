@@ -5,11 +5,9 @@ import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { newCode } from './code.ts';
 import { LIMITS } from './protocol.ts';
-import { Room, STEP_MS, type Conn } from './room.ts';
+import { CROWD, Room, STEP_MS, type Conn } from './room.ts';
 import { roomPath, refusal } from './route.ts';
 
-/** Conexiones a la vez en una sala, contando las que aún no se han presentado. */
-const CROWD = 12;
 /** Bytes sin entregar a partir de los cuales se da por perdida una conexión. */
 const CLOGGED = 1_000_000;
 

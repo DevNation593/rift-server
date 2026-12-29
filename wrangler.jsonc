@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rift-server",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomObject" }] },
+  "exports": { "RoomObject": { "type": "durable-object", "storage": "sqlite" } },
+  // Sin registros: no se anota quién se conecta.
+  "observability": { "enabled": false }
+}
