@@ -1,0 +1,53 @@
+{
+  "protocol": 1,
+  "client": {
+    "valid": [
+      { "t": "create", "v": 1, "rules": "g1.17/g1.16/w1.1/c1.0", "table": "verdant", "card": "{\"hero\":\"kael\"}" },
+      { "t": "join", "v": 1, "rules": "g1.17/g1.16/w1.1/c1.0", "card": "{\"hero\":\"lyra\"}" },
+      { "t": "back", "v": 1, "rules": "g1.17/g1.16/w1.1/c1.0", "key": "0123456789abcdef0123456789abcdef" },
+      { "t": "card", "card": "{\"hero\":\"vex\"}", "ready": true },
+      { "t": "table", "table": "crimson" },
+      { "t": "start" },
+      { "t": "in", "f": 266245, "h": 4101 },
+      { "t": "retire" },
+      { "t": "bye" },
+      { "t": "hash", "n": 150, "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "t": "copy", "n": 600, "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "state": "{}" }
+    ],
+    "invalid": [
+      {},
+      [],
+      null,
+      { "t": "nada" },
+      { "t": "start", "de": "más" },
+      { "t": "in", "f": 1 },
+      { "t": "in", "f": -1, "h": 0 },
+      { "t": "in", "f": 1.5, "h": 0 },
+      { "t": "in", "f": 1048576, "h": 0 },
+      { "t": "hash", "n": 0, "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "t": "hash", "n": -150, "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "t": "hash", "n": 150, "hash": "corta" },
+      { "t": "card", "card": "{}", "ready": "sí" },
+      { "t": "back", "v": 1, "rules": "x", "key": "corta" }
+    ]
+  },
+  "server": {
+    "valid": [
+      {
+        "t": "room", "code": "K7M4Q", "key": "0123456789abcdef0123456789abcdef", "seat": 0, "host": 0, "table": "verdant",
+        "seats": [{ "card": "{\"hero\":\"kael\"}", "ready": true, "here": true }, null, { "card": "{\"hero\":\"vex\"}", "ready": false, "here": false }, null]
+      },
+      { "t": "start", "seed": 4294967295, "table": "verdant", "cards": ["{\"hero\":\"kael\"}", "{\"hero\":\"vex\"}"], "seat": 1 },
+      { "t": "s", "n": 1, "f": [4101, null] },
+      { "t": "s", "n": 2, "f": [4101, null], "o": [[1, "away"], [0, "retire"]] },
+      {
+        "t": "state", "seed": 7, "table": "verdant", "cards": ["a", "b"], "seat": 1, "key": "0123456789abcdef0123456789abcdef",
+        "copy": { "n": 600, "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "state": "{}" },
+        "log": [{ "f": [4101, null] }, { "f": [4101, null], "o": [[1, "back"]] }]
+      },
+      { "t": "state", "seed": 7, "table": "verdant", "cards": ["a", "b"], "seat": 0, "key": "0123456789abcdef0123456789abcdef", "copy": null, "log": [] },
+      { "t": "ask" },
+      { "t": "error", "code": "missing" }
+    ]
+  }
+}

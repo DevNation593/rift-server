@@ -1,0 +1,4 @@
+# Sus binarios vienen en paquetes aparte: no necesitan ejecutar nada al instalarse.
+allowBuilds:
+  esbuild: false
+  workerd: false
