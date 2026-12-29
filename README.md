@@ -15,9 +15,12 @@ Node 24 o superior y pnpm 12.31.0. Sin instalar pnpm, sustituir `pnpm` por `npx 
 
 `GET /health` responde `ok`. Un reinicio pierde las salas abiertas.
 
+## Publicarlo
+`pnpm exec wrangler login` una vez y `pnpm exec wrangler deploy` tras cada cambio. Publicar puede cortar las partidas en curso.
+
 ## Cómo está hecho
 - `src/room.ts`: la sala. Sin hora, red ni azar propios: se le pasan, y así se prueba sin esperar.
-- `src/node.ts` y `src/worker.ts`: los dos arranques, en un ordenador y en Cloudflare (un Durable Object por sala). El de Cloudflare se prueba en local; no está publicado.
+- `src/node.ts` y `src/worker.ts`: los dos arranques, en un ordenador y en Cloudflare (un Durable Object por sala). El de Cloudflare también se prueba en local.
 - `src/protocol.ts` y [protocol/PROTOCOL.md](protocol/PROTOCOL.md): los mensajes.
 
 ## Cambiar los mensajes
