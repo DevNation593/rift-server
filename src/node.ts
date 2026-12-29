@@ -11,6 +11,9 @@ import { roomPath, refusal } from './route.ts';
 /** Bytes sin entregar a partir de los cuales se da por perdida una conexión. */
 const CLOGGED = 1_000_000;
 
+/** Lo que se espera a que el otro lado se despida. */
+const GRACE_MS = 2000;
+
 interface Hall {
   room: Room;
   sockets: Set<WebSocket>;
@@ -39,6 +42,8 @@ export async function startServer({ port, host, rooms: max = 200 }: { port: numb
   });
   const upgrader = new WebSocketServer({ noServer: true, maxPayload: LIMITS.copy });
   http.on('upgrade', (request, duplex, head) => {
+    // Sin quien lo escuche, una conexión cortada aquí tiraría el proceso.
+    duplex.on('error', () => duplex.destroy());
     const path = roomPath(request.url ?? '');
     if (path === null) {
       duplex.end(`HTTP/1.1 404 ${STATUS_CODES[404]}\r\nConnection: close\r\n\r\n`);
@@ -69,7 +74,12 @@ export async function startServer({ port, host, rooms: max = 200 }: { port: numb
     hall.sockets.add(socket);
     const conn: Conn = {
       send: (text) => (socket.bufferedAmount > CLOGGED ? socket.terminate() : socket.send(text)),
-      close: () => socket.close(),
+      // Deja de contar ya, aunque el otro lado no conteste.
+      close: () => {
+        hall.sockets.delete(socket);
+        socket.close();
+        setTimeout(() => socket.terminate(), GRACE_MS).unref();
+      },
     };
     const { room } = hall;
     guarded(code, hall, () => room.open(conn, now()));

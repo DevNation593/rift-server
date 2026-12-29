@@ -120,6 +120,13 @@ describe('salir a compartir el código', () => {
     expect(b!.last('room')!.seats[0]).toMatchObject({ here: true });
   });
 
+  it('a cada señal se le contesta, y solo a quien la da: así sabe que la conexión sigue viva', () => {
+    const { phones: [a, b] } = gather(2);
+    const [before, other] = [a!.all('room').length, b!.all('room').length];
+    a!.press(0);
+    expect([a!.all('room').length, b!.all('room').length]).toEqual([before + 1, other]);
+  });
+
   it('sin nadie dos minutos, se cierra; si se van todos, al momento', () => {
     const { table, phones } = gather(2);
     for (const phone of phones) phone.cut();

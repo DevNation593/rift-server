@@ -1,3 +1,4 @@
+import { createConnection } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { startServer } from '../src/node.ts';
@@ -43,6 +44,35 @@ describe('servidor en el ordenador', () => {
     const health = await fetch(`${url.replace('ws', 'http')}/health`);
     expect([health.status, await health.text()]).toEqual([200, 'ok']);
     expect((await fetch(url.replace('ws', 'http'))).status).toBe(404);
+  });
+
+  it('una conexión cortada a mitad del saludo no tira el servidor', async () => {
+    const url = await start();
+    for (const path of ['/otra', '/v1/room']) {
+      for (let i = 0; i < 20; i++) {
+        const socket = createConnection(server.port, '127.0.0.1');
+        socket.on('error', () => {});
+        await new Promise<void>((resolve) => socket.on('connect', resolve));
+        socket.write(`GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`);
+        await new Promise((resolve) => setImmediate(resolve));
+        socket.resetAndDestroy();
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect((await fetch(`${url.replace('ws', 'http')}/health`)).status).toBe(200);
+  });
+
+  it('volver muchas veces con conexiones que no contestan no llena la sala', async () => {
+    const url = await start();
+    const a = await connect(`${url}/v1/room`, create);
+    const { code, key } = await a.next('room');
+    // Parada, no responde al cierre: para el servidor sigue abierta.
+    a.socket.pause();
+    for (let i = 0; i < 15; i++) {
+      const again = await connect(`${url}/v1/room/${code}`, { t: 'back', v: 1, rules: 'r', key });
+      expect((await again.next('room')).seat).toBe(0);
+      again.socket.pause();
+    }
   });
 
   it('no pasa de su número de salas, y las cerradas dejan sitio', async () => {

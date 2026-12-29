@@ -50,6 +50,16 @@ describe('los botones', () => {
     expect(frames(a!, 0).slice(from, from + 5)).toEqual([16, 17, 18, 19, 19]);
   });
 
+  it('de una avalancha no se pierde lo que solo vale una vez', () => {
+    const { table, phones: [a] } = play(2);
+    a!.press(9, 1);
+    for (let i = 0; i < 12; i++) a!.press(1);
+    a!.press(2);
+    table.pass(300);
+    expect(frames(a!, 0).filter((f) => f === 9)).toEqual([9]);
+    expect(frames(a!, 0).at(-1)).toBe(2);
+  });
+
   it('a los 500 ms de silencio se queda quieto, hasta que vuelve a hablar', () => {
     const { table, phones: [a, b] } = play(2);
     a!.press(5);

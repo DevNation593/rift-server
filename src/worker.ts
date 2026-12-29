@@ -17,14 +17,14 @@ const CODES = 5;
 export class RoomObject {
   private room: Room | null = null;
   private readonly sockets = new Set<CloudSocket>();
-  private clock: ReturnType<typeof setInterval> | undefined;
+  private clock: ReturnType<typeof setTimeout> | undefined;
 
   async fetch(request: CloudRequest): Promise<CloudResponse> {
     const [, purpose, code] = new URL(request.url).pathname.split('/');
     if (purpose === 'create') {
       if (this.room) return new Response(null, { status: 409 });
       this.room = new Room(code!, random);
-      this.clock = setInterval(() => this.guarded((room) => room.pulse(Date.now())), STEP_MS / 2);
+      this.beat();
     }
     const { 0: client, 1: socket } = new WebSocketPair();
     socket.accept();
@@ -34,6 +34,14 @@ export class RoomObject {
       socket.close();
     }
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Se rearma cada vez: un temporizador antiguo deja de mantener vivo el objeto, y la sala debe esperar dos minutos a quien vuelva. */
+  private beat(): void {
+    this.clock = setTimeout(() => {
+      this.guarded((room) => room.pulse(Date.now()));
+      if (this.room) this.beat();
+    }, STEP_MS / 2);
   }
 
   private enter(socket: CloudSocket): void {
@@ -46,7 +54,11 @@ export class RoomObject {
           // Ya se ha cortado: enseguida llega su `close`.
         }
       },
-      close: () => socket.close(),
+      // Deja de contar ya, aunque el otro lado no conteste.
+      close: () => {
+        this.sockets.delete(socket);
+        socket.close();
+      },
     };
     this.guarded((room) => room.open(conn, Date.now()));
     socket.addEventListener('message', ({ data }) => this.guarded((room) => room.receive(conn, typeof data === 'string' ? data : '', Date.now())));
@@ -68,7 +80,7 @@ export class RoomObject {
       for (const socket of this.sockets) socket.close();
     }
     if (!room.closed) return;
-    clearInterval(this.clock);
+    clearTimeout(this.clock);
     this.room = null;
   }
 }

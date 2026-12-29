@@ -27,25 +27,28 @@ describe('comparar', () => {
     for (const phone of phones) expect([phone.last('state'), phone.last('ask')]).toEqual([undefined, undefined]);
   });
 
-  it('a quien va distinto le llega la partida de la mayoría y lo que falta', () => {
+  it('a quien va distinto le llega al momento la última copia buena y lo que sigue', () => {
     const { table, phones } = play(4);
-    reach(table, phones, 150);
-    vote(phones[0]!, 150, 'b');
-    for (const phone of phones.slice(1)) vote(phone, 150);
-    expect(phones.map((phone) => phone.all('ask').length)).toEqual([0, 1, 0, 0]);
-    table.pass(100, phones);
-    const at = stepOf(phones[1]!) - 1;
-    phones[1]!.say(copy(at));
+    agree(table, phones, 600);
+    reach(table, phones, 750);
+    phones.forEach((phone, i) => vote(phone, 750, i === 0 ? 'b' : 'a'));
     expect(phones.map((phone) => phone.all('state').length)).toEqual([1, 0, 0, 0]);
     const { copy: sent, log, seat } = phones[0]!.last('state')!;
-    expect([sent, log.length, seat]).toEqual([{ n: at, hash: hash('a'), state: `partida a${at}` }, 1, 0]);
+    expect([sent, log.length, seat]).toEqual([{ n: 600, hash: hash('a'), state: 'partida a600' }, stepOf(phones[1]!) - 600, 0]);
+  });
+
+  it('sin copia todavía, desde el principio', () => {
+    const { table, phones } = play(3);
+    reach(table, phones, 150);
+    phones.forEach((phone, i) => vote(phone, 150, i === 2 ? 'b' : 'a'));
+    const { copy: none, log } = phones[2]!.last('state')!;
+    expect([none, log.length]).toEqual([null, stepOf(phones[0]!)]);
   });
 
   it('en empate vale el grupo del asiento más bajo', () => {
     const { table, phones } = play(4);
     reach(table, phones, 150);
     phones.forEach((phone, i) => vote(phone, 150, i === 0 || i === 3 ? 'a' : 'b'));
-    phones[0]!.say(copy(150));
     expect(phones.map((phone) => phone.all('state').length)).toEqual([0, 1, 1, 0]);
   });
 
@@ -54,18 +57,17 @@ describe('comparar', () => {
     reach(table, phones, 150);
     vote(phones[1]!, 150, 'a');
     vote(phones[2]!, 150, 'b');
-    expect(phones[1]!.last('ask')).toBeUndefined();
+    expect(phones[2]!.last('state')).toBeUndefined();
     table.pass(2100, phones);
-    expect(phones[1]!.last('ask')).toBeDefined();
+    expect(phones.map((phone) => phone.all('state').length)).toEqual([0, 0, 1]);
   });
 
-  it('a quien ya se está arreglando no se le arregla otra vez por lo de antes', () => {
+  it('a quien ya se ha arreglado no se le arregla otra vez por lo de antes', () => {
     const { table, phones } = play(3);
     reach(table, phones, 150);
     phones.forEach((phone, i) => vote(phone, 150, i === 2 ? 'b' : 'a'));
-    reach(table, phones, 300);
-    phones[0]!.say(copy(299));
-    phones.forEach((phone, i) => vote(phone, 300, i === 2 ? 'b' : 'a'));
+    vote(phones[2]!, 150, 'b');
+    table.pass(2100, phones);
     expect(phones[2]!.all('state').length).toBe(1);
   });
 });
@@ -85,39 +87,52 @@ describe('copias', () => {
     expect([good, log.length]).toEqual([{ n: 600, hash: hash('a'), state: 'partida a600' }, stepOf(phones[0]!) - 600]);
   });
 
-  it('si la envía quien va distinto, no vale y se pide a otro', () => {
+  it('la de quien va distinto no vale: se pide a uno de la mayoría, con la huella siguiente', () => {
     const { table, phones } = play(3);
     reach(table, phones, 600);
     phones[0]!.say(copy(600, 'b'));
     phones.forEach((phone, i) => vote(phone, 600, i === 0 ? 'b' : 'a'));
     expect(phones.map((phone) => phone.all('ask').length)).toEqual([0, 1, 0]);
-    phones[1]!.say(copy(600));
-    expect(phones[0]!.last('state')!.copy!.state).toBe('partida a600');
-    // Una que nadie pidió no cambia nada.
-    phones[2]!.say(copy(601, 'c'));
-    expect(logOf(table, phones[2]!).copy!.state).toBe('partida a600');
+    expect(phones[0]!.last('state')!.copy).toBeNull();
+    reach(table, phones, 750);
+    phones[1]!.say(copy(750));
+    for (const phone of phones) vote(phone, 750);
+    expect(logOf(table, phones[2]!).copy!.state).toBe('partida a750');
   });
 
-  it('si quien debe enviarla no lo hace, se pide al siguiente', () => {
+  it('una pedida tampoco vale si no coincide con la mayoría', () => {
     const { table, phones } = play(3);
     reach(table, phones, 600);
     for (const phone of phones) vote(phone, 600);
-    expect(phones.map((phone) => phone.all('ask').length)).toEqual([1, 0, 0]);
-    table.pass(2100, phones);
-    expect(phones.map((phone) => phone.all('ask').length)).toEqual([1, 1, 0]);
-    phones[1]!.cut();
-    table.pass(2100, phones);
+    const asked = phones.find((phone) => phone.last('ask'))!;
+    reach(table, phones, 601);
+    asked.say(copy(601, 'b'));
+    reach(table, phones, 750);
+    asked.say(copy(750, 'b'));
+    phones.forEach((phone) => vote(phone, 750, phone === asked ? 'b' : 'a'));
+    expect(asked.last('state')!.copy).toBeNull();
+    expect(logOf(table, phones[2]!).copy).toBeNull();
+  });
+
+  it('si quien debe enviarla no lo hace, se pide a otro en la huella siguiente', () => {
+    const { table, phones } = play(3);
+    for (const n of [600, 750, 900]) {
+      reach(table, phones, n);
+      for (const phone of phones) vote(phone, n);
+    }
     expect(phones.map((phone) => phone.all('ask').length)).toEqual([1, 1, 1]);
-    phones[2]!.say(copy(600));
-    table.pass(5000, phones);
+    reach(table, phones, 1050);
+    phones[2]!.say(copy(1050));
+    for (const phone of phones) vote(phone, 1050);
+    reach(table, phones, 1150);
     expect(phones.map((phone) => phone.all('ask').length)).toEqual([1, 1, 1]);
   });
 
   it('una copia del futuro no vale', () => {
     const { table, phones } = play(2);
     reach(table, phones, 600);
-    for (const phone of phones) vote(phone, 600);
     phones[0]!.say(copy(9999));
+    for (const phone of phones) vote(phone, 600);
     expect(logOf(table, phones[1]!).copy).toBeNull();
   });
 });
