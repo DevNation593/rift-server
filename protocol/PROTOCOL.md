@@ -12,11 +12,11 @@ El servidor no interpreta el juego. `rules`, `table`, `card` y `state` son texto
 | `back {v, rules, key}` | Primer mensaje al volver. Responde `room` si aún no se ha empezado y `state` si ya |
 | `card {card, ready}` | Cambia la ficha y dice si está listo |
 | `table {table}`, `start` | Solo quien manda |
-| `in {f, h}` | `f` vale para un paso; `h` se repite en los siguientes. Al menos 10 por segundo: el silencio significa mala red |
+| `in {f, h}` | `f` vale para un paso; `h` se repite en los siguientes. Al menos 10 por segundo en la partida, y uno cada 3 segundos antes de empezar: el silencio significa mala red |
 | `retire` | Retirarse con el botín. Si vale o no lo deciden las reglas del juego |
 | `bye` | Irse del todo; no se puede volver |
 | `hash {n, hash}` | Huella de la partida tras el paso `n`, cada 150 pasos |
-| `copy {n, hash, state}` | La partida tras el paso `n`: cada 600 la del conectado de número más bajo, o cuando llega `ask` |
+| `copy {n, hash, state}` | La partida tras el paso `n`: cada 600 la del conectado de número más bajo, o cuando llega `ask`. La de cada 600 va antes que la huella de ese paso |
 
 ## Del servidor al teléfono
 | Mensaje | |
